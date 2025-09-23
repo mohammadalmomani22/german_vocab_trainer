@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Quiz: Word {{ index|add:1 }} of {{ total }}</h2>
+
+<p><strong>Translate into German:</strong> {{ word.translation }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="text" name="answer" class="form-control mb-3"
+        placeholder="Type with article (der/die/das)"
+        value="{{ answer }}"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+
+    <div class="d-flex justify-content-between">
+        {% if index > 0 %}
+            <button type="submit" name="prev" class="btn btn-secondary">Previous</button>
+        {% endif %}
+
+        {% if index < total|add:-1 %}
+            <button type="submit" name="next" class="btn btn-primary">Next</button>
+        {% else %}
+            <button type="submit" name="submit" class="btn btn-success">Submit</button>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

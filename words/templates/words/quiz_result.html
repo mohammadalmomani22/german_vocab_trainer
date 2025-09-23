@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Results</h2>
+
+<p>
+    You got <strong>{{ correct_count }}</strong> out of <strong>{{ total }}</strong> correct.
+    <br>
+    Your score: <strong>{{ score_percentage }}%</strong>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>English</th>
+            <th>Your Answer</th>
+            <th>Correct Answer</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in results %}
+        <tr class="{% if r.is_correct %}table-success{% else %}table-danger{% endif %}">
+            <td>{{ r.english }}</td>
+            <td>{{ r.user_answer }}</td>
+            <td>{{ r.correct_answer }}</td>
+            <td>
+                {% if r.is_correct %}
+                    ✅ Correct
+                {% else %}
+                    ❌ Wrong
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'quiz_setup' %}" class="btn btn-primary">Try Again</a>
+<a href="{% url 'word_list' %}" class="btn btn-secondary">Back to Word List</a>
+{% endblock %}

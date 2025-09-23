@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Quiz</h2>
+
+<form method="post" action="{% url 'quiz_result' %}">
+    {% csrf_token %}
+
+    {% for word in words %}
+        <div class="mb-3">
+            <label class="form-label"><strong>{{ word.translation }}</strong></label>
+            <input type="text" class="form-control" name="answer_{{ word.id }}" placeholder="Type in German with article">
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-success">Submit Answers</button>
+</form>
+{% endblock %}

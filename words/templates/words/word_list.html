@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>All Words</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>German</th>
+            <th>English</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for word in words %}
+        <tr>
+            <td>{{ word.article }} {{ word.word }}</td>
+            <td>{{ word.translation }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'quiz_setup' %}" class="btn btn-primary">Start Quiz</a>
+{% endblock %}
