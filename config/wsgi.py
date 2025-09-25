@@ -4,7 +4,7 @@ import os
 import sys
 
 # assuming your Django settings file is at '/home/myusername/mysite/mysite/settings.py'
-path = '/home/myusername/german_vocab_trainer'
+path = '/home/moeb99/german_vocab_trainer'
 if path not in sys.path:
     sys.path.insert(0, path)
 
