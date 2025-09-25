@@ -1,15 +1,37 @@
 import random
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from .models import Word
 from difflib import SequenceMatcher
 
 def word_list(request):
-    words = Word.objects.all()
-    return render(request, 'words/word_list.html', {'words': words})
+    levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+    level_items = [(lvl, Word.objects.filter(level=lvl).count()) for lvl in levels]
+    return render(request, 'words/word_list.html', {
+        'level_items': level_items,
+    })
+
+
+def vocab_level(request, level):
+    level = level.upper()
+    count = Word.objects.filter(level=level).count()
+    if count == 0:
+        messages.warning(request, f"{level} has no data yet.")
+        return redirect('word_list')
+    words = list(Word.objects.filter(level=level).order_by('word'))
+    return render(request, 'words/vocab_level.html', {
+        'level': level,
+        'words': words,
+        'has_words': len(words) > 0,
+    })
 
 def quiz_setup(request):
-    words_count = Word.objects.count()
-    return render(request, 'words/quiz_setup.html', {'words_count': words_count})
+    level = request.GET.get('level')
+    if level:
+        words_count = Word.objects.filter(level=level.upper()).count()
+    else:
+        words_count = Word.objects.count()
+    return render(request, 'words/quiz_setup.html', {'words_count': words_count, 'level': level})
 
 
 import random
@@ -20,12 +42,18 @@ from difflib import SequenceMatcher
 def quiz_start(request):
     num_words = int(request.GET.get('num_words', 5))
     tolerant_mode = request.GET.get('tolerant_mode') == 'on'
+    level = request.GET.get('level')
 
-    all_words = list(Word.objects.all())
+    if level:
+        all_words = list(Word.objects.filter(level=level.upper()))
+    else:
+        all_words = list(Word.objects.all())
     words = random.sample(all_words, min(num_words, len(all_words)))
 
     request.session['quiz_words'] = [w.id for w in words]
     request.session['tolerant_mode'] = tolerant_mode
+    if level:
+        request.session['level'] = level.upper()
     request.session['answers'] = {}  # empty dict to store answers
 
     return redirect('quiz_question', index=0)
@@ -53,11 +81,15 @@ def quiz_question(request, index):
         elif 'submit' in request.POST:
             return redirect('quiz_result')
 
+    total_questions = len(word_ids)
+    progress_percent = int(((index) / total_questions) * 100) if total_questions else 0
+
     return render(request, 'words/quiz_question.html', {
         'word': word,
         'index': index,
-        'total': len(word_ids),
+        'total': total_questions,
         'answer': answers.get(str(word.id), ''),
+        'progress_percent': progress_percent,
     })
 
 

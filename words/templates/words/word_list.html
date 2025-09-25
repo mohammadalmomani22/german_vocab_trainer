@@ -1,25 +1,21 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>All Words</h2>
-<div class="table-responsive">
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>German</th>
-            <th>English</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for word in words %}
-        <tr>
-            <td>{{ word.article }} {{ word.word }}</td>
-            <td>{{ word.translation }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-</div>
+<h2 class="mb-3">Vocabulary</h2>
 
-<a href="{% url 'quiz_setup' %}" class="btn btn-primary">Start Quiz</a>
+<div class="row g-3">
+    {% for lvl, cnt in level_items %}
+    <div class="col-6 col-md-4 col-lg-2">
+        {% if cnt > 0 %}
+            <a href="{% url 'vocab_level' lvl %}" class="btn btn-outline-primary w-100">{{ lvl }} ({{ cnt }})</a>
+        {% else %}
+            <button class="btn btn-outline-secondary w-100" disabled>{{ lvl }} (0)</button>
+        {% endif %}
+    </div>
+    {% endfor %}
+    </div>
+
+<div class="mt-4">
+    <a href="{% url 'quiz_setup' %}" class="btn btn-primary">Start Random Quiz</a>
+    </div>
 {% endblock %}

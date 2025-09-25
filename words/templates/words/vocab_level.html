@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h2>Vocabulary – {{ level }}</h2>
+    <div>
+        <a href="{% url 'word_list' %}" class="btn btn-outline-secondary">Back</a>
+        {% if has_words %}
+            <a href="{% url 'quiz_setup' %}?level={{ level }}" class="btn btn-primary">Start Quiz ({{ level }})</a>
+        {% endif %}
+    </div>
+    </div>
+
+{% if not has_words %}
+    <div class="alert alert-warning">This level has no data yet.</div>
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>German</th>
+                    <th>English</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in words %}
+                <tr>
+                    <td>{{ w.article }} {{ w.word }}</td>
+                    <td>{{ w.translation }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
+
+

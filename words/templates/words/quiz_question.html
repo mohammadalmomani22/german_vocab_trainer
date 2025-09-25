@@ -2,6 +2,13 @@
 {% block content %}
 <h2>Quiz: Word {{ index|add:1 }} of {{ total }}</h2>
 
+<div class="mb-3">
+    <div class="progress" role="progressbar" aria-label="Quiz progress" aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ progress_percent }}%">{{ progress_percent }}%</div>
+    </div>
+    <small class="text-muted">{{ index|add:1 }} / {{ total }}</small>
+    </div>
+
 <p><strong>Translate into German:</strong> {{ word.translation }}</p>
 
 <form method="post">
@@ -13,14 +20,14 @@
 
 
     <div class="d-flex justify-content-between">
-        {% if index > 0 %}
-            <button type="submit" name="prev" class="btn btn-secondary">Previous</button>
-        {% endif %}
-
         {% if index < total|add:-1 %}
             <button type="submit" name="next" class="btn btn-primary">Next</button>
         {% else %}
             <button type="submit" name="submit" class="btn btn-success">Submit</button>
+        {% endif %}
+
+        {% if index > 0 %}
+            <button type="submit" name="prev" class="btn btn-secondary">Previous</button>
         {% endif %}
     </div>
 </form>
