@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex align-items-center justify-content-between mb-3">
+<div class="d-flex align-items-center justify-content-between mb-3 fade-in">
     <h2>Vocabulary – {{ level }}</h2>
     <div>
         <a href="{% url 'word_list' %}" class="btn btn-outline-secondary">Back</a>
@@ -14,7 +14,7 @@
 {% if not has_words %}
     <div class="alert alert-warning">This level has no data yet.</div>
 {% else %}
-    <div class="table-responsive">
+    <div class="table-responsive fade-in">
         <table class="table table-bordered">
             <thead>
                 <tr>

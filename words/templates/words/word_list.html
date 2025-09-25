@@ -3,11 +3,11 @@
 {% block content %}
 <h2 class="mb-3">Vocabulary</h2>
 
-<div class="row g-3">
+<div class="row g-3 fade-on-load">
     {% for lvl, cnt in level_items %}
     <div class="col-6 col-md-4 col-lg-2">
         {% if cnt > 0 %}
-            <a href="{% url 'vocab_level' lvl %}" class="btn btn-outline-primary w-100">{{ lvl }} ({{ cnt }})</a>
+            <a href="{% url 'vocab_level' lvl %}" class="btn btn-outline-primary w-100 hover-raise">{{ lvl }} ({{ cnt }})</a>
         {% else %}
             <button class="btn btn-outline-secondary w-100" disabled>{{ lvl }} (0)</button>
         {% endif %}

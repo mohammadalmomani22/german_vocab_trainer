@@ -37,4 +37,46 @@ table.table td, table.table th {
     }
 }
 
+/* Animations & micro-interactions */
+.fade-in {
+    animation: fadeIn 400ms ease-in-out both;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.pop {
+    animation: pop 220ms ease-out both;
+}
+@keyframes pop {
+    0% { transform: scale(0.96); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+.hover-raise {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.hover-raise:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.progress .progress-bar {
+    transition: width 350ms ease-in-out;
+}
+
+/* Quiz input focus styling */
+input[name="answer"] {
+    transition: box-shadow 200ms ease, transform 100ms ease;
+}
+input[name="answer"]:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25);
+    transform: translateY(-1px);
+}
+
+/* Alert subtle animation */
+.alert { animation: fadeIn 300ms ease both; }
+
 
