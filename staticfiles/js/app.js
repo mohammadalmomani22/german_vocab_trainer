@@ -32,6 +32,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Quiz setup: sync number input, slider, and +/- buttons
+    const numInput = document.getElementById('num_input');
+    const numSlider = document.getElementById('num_words');
+    const btnInc = document.getElementById('num-inc');
+    const btnDec = document.getElementById('num-dec');
+    function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+    }
+    function sync(from) {
+        if (!numInput || !numSlider) return;
+        const min = parseInt(numSlider.min || '1', 10);
+        const max = parseInt(numSlider.max || '1', 10);
+        if (from === 'input') {
+            numSlider.value = clamp(parseInt(numInput.value || '1', 10), min, max);
+            numInput.value = numSlider.value;
+        } else if (from === 'slider') {
+            numInput.value = numSlider.value;
+        }
+    }
+    if (numInput && numSlider) {
+        numInput.addEventListener('input', () => sync('input'));
+        numSlider.addEventListener('input', () => sync('slider'));
+        if (btnInc) btnInc.addEventListener('click', () => { numInput.value = parseInt(numInput.value || '1', 10) + 1; sync('input'); });
+        if (btnDec) btnDec.addEventListener('click', () => { numInput.value = parseInt(numInput.value || '1', 10) - 1; sync('input'); });
+        // initialize
+        sync('slider');
+    }
 });
 
 
