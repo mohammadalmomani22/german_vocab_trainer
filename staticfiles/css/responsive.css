@@ -1,0 +1,40 @@
+/* Basic responsive adjustments */
+
+/* Ensure images and iframes scale down */
+img, iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Reduce container paddings on small devices */
+@media (max-width: 576px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+    h2 {
+        font-size: 1.25rem;
+    }
+    .container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    .btn {
+        width: 100%;
+    }
+}
+
+/* Make table cells wrap and shrink nicely */
+table.table {
+    width: 100%;
+}
+table.table td, table.table th {
+    white-space: nowrap;
+}
+@media (max-width: 768px) {
+    table.table td, table.table th {
+        white-space: normal;
+        word-break: break-word;
+    }
+}
+
+

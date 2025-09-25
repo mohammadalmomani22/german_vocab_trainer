@@ -2,6 +2,7 @@
 
 {% block content %}
 <h2>All Words</h2>
+<div class="table-responsive">
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -18,6 +19,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <a href="{% url 'quiz_setup' %}" class="btn btn-primary">Start Quiz</a>
 {% endblock %}
