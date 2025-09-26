@@ -79,4 +79,16 @@ input[name="answer"]:focus {
 /* Alert subtle animation */
 .alert { animation: fadeIn 300ms ease both; }
 
+/* Background and layout enhancements */
+body.app-bg {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4ecf5 50%, #f3e7e9 100%);
+    min-height: 100vh;
+}
+
+.content-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+
 

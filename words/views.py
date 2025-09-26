@@ -1,6 +1,8 @@
 import random
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.db.models import Q
 from .models import Word
 from difflib import SequenceMatcher
 
@@ -14,15 +16,34 @@ def word_list(request):
 
 def vocab_level(request, level):
     level = level.upper()
-    count = Word.objects.filter(level=level).count()
+    q = request.GET.get('q', '').strip()
+    qs = Word.objects.filter(level=level)
+    if q:
+        qs = qs.filter(Q(word__icontains=q) | Q(translation__icontains=q))
+    count = qs.count()
     if count == 0:
         messages.warning(request, f"{level} has no data yet.")
         return redirect('word_list')
-    words = list(Word.objects.filter(level=level).order_by('word'))
+    words_qs = qs.order_by('word')
+    paginator = Paginator(words_qs, 20)
+    page_param = request.GET.get('page', None)
+    try:
+        page = int(page_param) if page_param is not None else 1
+        if page < 1:
+            page = 1
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        words_page = paginator.page(page)
+    except (PageNotAnInteger, EmptyPage):
+        words_page = paginator.page(1)
     return render(request, 'words/vocab_level.html', {
         'level': level,
-        'words': words,
-        'has_words': len(words) > 0,
+        'words': words_page,
+        'page_obj': words_page,
+        'paginator': paginator,
+        'q': q,
+        'has_words': count > 0,
     })
 
 def quiz_setup(request):
