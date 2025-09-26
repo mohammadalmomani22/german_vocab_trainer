@@ -11,21 +11,29 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load environment variables from .env if present (local/dev)
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ca5r6c2etib3a=e-wso38g()d@2uqy^03cb-lpb*r*o0i%ynnk'
+DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or ('dev-secret-key' if DEBUG else None)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+if not SECRET_KEY:
+    raise RuntimeError('DJANGO_SECRET_KEY is not set')
 
-ALLOWED_HOSTS = ['moeb99.pythonanywhere.com', 'localhost', '127.0.0.1'] 
+ALLOWED_HOSTS = [h.strip() for h in os.getenv(
+    'DJANGO_ALLOWED_HOSTS', 'moeb99.pythonanywhere.com,localhost,127.0.0.1'
+).split(',') if h.strip()]
 
 
 # Application definition
