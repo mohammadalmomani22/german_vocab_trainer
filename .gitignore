@@ -33,3 +33,7 @@ Thumbs.db
 
 # Node/Front-end
 node_modules/
+
+# Data management
+data/
+*.json

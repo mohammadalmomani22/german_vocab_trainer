@@ -9,4 +9,6 @@ urlpatterns = [
     path('quiz/start/', views.quiz_start, name='quiz_start'),
     path('quiz/question/<int:index>/', views.quiz_question, name='quiz_question'),
     path('quiz/result/', views.quiz_result, name='quiz_result'),
+    path('mistakes/', views.mistakes_review, name='mistakes_review'),
+    path('mistakes/clear/', views.clear_mistakes, name='clear_mistakes'),
 ]

@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Q
+from django.utils import timezone
 from .models import GrammarCategory, GrammarSubcategory, GrammarQuestion
 from difflib import SequenceMatcher
 
@@ -143,6 +144,7 @@ def grammar_quiz_start(request):
     
     request.session['grammar_questions'] = [q.id for q in questions]
     request.session['answers'] = {}
+    request.session['grammar_quiz_start_time'] = str(timezone.localtime().strftime("%H:%M"))  # Track quiz start time
     
     return redirect('grammar_quiz_question', index=0)
 
@@ -186,6 +188,7 @@ def grammar_quiz_result(request):
     
     results = []
     correct_count = 0
+    mistakes = []  # Track mistakes for review
     
     for qid in question_ids:
         question = GrammarQuestion.objects.get(id=qid)
@@ -199,6 +202,30 @@ def grammar_quiz_result(request):
         
         if correct:
             correct_count += 1
+        else:
+            # Add mistake to session for review (check for duplicates)
+            existing_mistakes = request.session.get('mistakes', [])
+            
+            # Check if this exact mistake already exists
+            is_duplicate = any(
+                m.get('type') == 'grammar' and 
+                m.get('english') == question.english_sentence and 
+                m.get('user_answer', '').lower() == user_answer.lower()
+                for m in existing_mistakes
+            )
+            
+            if not is_duplicate:
+                mistake = {
+                    'type': 'grammar',
+                    'english': question.english_sentence,
+                    'correct_answer': question.german_answer,
+                    'user_answer': user_answer,
+                    'category': question.grammar_category.name,
+                    'subcategory': question.grammar_subcategory.name,
+                    'explanation': question.explanation,
+                    'timestamp': request.session.get('grammar_quiz_start_time', 'Unknown')
+                }
+                mistakes.append(mistake)
         
         results.append({
             'question': question,
@@ -208,16 +235,24 @@ def grammar_quiz_result(request):
             'explanation': question.explanation,
         })
     
+    # Store mistakes in session
+    if mistakes:
+        existing_mistakes = request.session.get('mistakes', [])
+        existing_mistakes.extend(mistakes)
+        request.session['mistakes'] = existing_mistakes
+    
     total = len(question_ids)
     score_percentage = round((correct_count / total) * 100, 2) if total > 0 else 0
     
     # Clear session
     request.session.pop('grammar_questions', None)
     request.session.pop('answers', None)
+    request.session.pop('grammar_quiz_start_time', None)
     
     return render(request, 'grammar/grammar_quiz_result.html', {
         'results': results,
         'correct_count': correct_count,
         'total': total,
         'score_percentage': score_percentage,
+        'mistakes_count': len(mistakes),
     })

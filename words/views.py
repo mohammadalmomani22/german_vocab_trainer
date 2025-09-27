@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Q
+from django.utils import timezone
 from .models import Word, Category
 from difflib import SequenceMatcher
 
@@ -130,6 +131,7 @@ def quiz_start(request):
     if category_slug:
         request.session['category'] = category_slug
     request.session['answers'] = {}  # empty dict to store answers
+    request.session['quiz_start_time'] = str(timezone.localtime().strftime("%H:%M"))  # Track quiz start time
 
     return redirect('quiz_question', index=0)
 
@@ -175,6 +177,7 @@ def quiz_result(request):
 
     results = []
     correct_count = 0
+    mistakes = []  # Track mistakes for review
 
     for wid in word_ids:
         word = Word.objects.get(id=wid)
@@ -194,6 +197,30 @@ def quiz_result(request):
 
         if correct:
             correct_count += 1
+        else:
+            # Add mistake to session for review (check for duplicates)
+            mistake_key = f"vocab_{word.id}_{user_answer.lower()}"
+            existing_mistakes = request.session.get('mistakes', [])
+            
+            # Check if this exact mistake already exists
+            is_duplicate = any(
+                m.get('type') == 'vocabulary' and 
+                m.get('english') == word.translation and 
+                m.get('user_answer', '').lower() == user_answer.lower()
+                for m in existing_mistakes
+            )
+            
+            if not is_duplicate:
+                mistake = {
+                    'type': 'vocabulary',
+                    'english': word.translation,
+                    'correct_answer': correct_answer,
+                    'user_answer': user_answer,
+                    'level': word.level,
+                    'category': word.category.name if word.category else 'General',
+                    'timestamp': request.session.get('quiz_start_time', 'Unknown')
+                }
+                mistakes.append(mistake)
 
         results.append({
             'english': word.translation,
@@ -202,6 +229,12 @@ def quiz_result(request):
             'is_correct': correct,
         })
 
+    # Store mistakes in session
+    if mistakes:
+        existing_mistakes = request.session.get('mistakes', [])
+        existing_mistakes.extend(mistakes)
+        request.session['mistakes'] = existing_mistakes
+
     total = len(word_ids)
     score_percentage = round((correct_count / total) * 100, 2) if total > 0 else 0
 
@@ -209,10 +242,37 @@ def quiz_result(request):
     request.session.pop('quiz_words', None)
     request.session.pop('answers', None)
     request.session.pop('tolerant_mode', None)
+    request.session.pop('quiz_start_time', None)
 
     return render(request, 'words/quiz_result.html', {
         'results': results,
         'correct_count': correct_count,
         'total': total,
         'score_percentage': score_percentage,
+        'mistakes_count': len(mistakes),
     })
+
+
+def mistakes_review(request):
+    """Show all mistakes from current session"""
+    mistakes = request.session.get('mistakes', [])
+    
+    # Group mistakes by type
+    vocab_mistakes = [m for m in mistakes if m['type'] == 'vocabulary']
+    grammar_mistakes = [m for m in mistakes if m['type'] == 'grammar']
+    
+    return render(request, 'words/mistakes_review.html', {
+        'mistakes': mistakes,
+        'vocab_mistakes': vocab_mistakes,
+        'grammar_mistakes': grammar_mistakes,
+        'total_mistakes': len(mistakes),
+        'vocab_count': len(vocab_mistakes),
+        'grammar_count': len(grammar_mistakes),
+    })
+
+
+def clear_mistakes(request):
+    """Clear all mistakes from session"""
+    request.session.pop('mistakes', None)
+    messages.success(request, "All mistakes cleared!")
+    return redirect('mistakes_review')
