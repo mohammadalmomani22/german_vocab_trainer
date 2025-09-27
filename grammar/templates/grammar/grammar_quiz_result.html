@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Score Summary -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h2 class="card-title">Quiz Complete!</h2>
+                    <div class="display-4 mb-3">
+                        {% if score_percentage >= 80 %}
+                            <span class="text-success">{{ score_percentage }}%</span>
+                        {% elif score_percentage >= 60 %}
+                            <span class="text-warning">{{ score_percentage }}%</span>
+                        {% else %}
+                            <span class="text-danger">{{ score_percentage }}%</span>
+                        {% endif %}
+                    </div>
+                    <p class="card-text">
+                        You got <strong>{{ correct_count }}</strong> out of <strong>{{ total }}</strong> questions correct.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'grammar_list' %}" class="btn btn-primary">Back to Grammar</a>
+                        <a href="{% url 'grammar_quiz_setup' %}" class="btn btn-outline-primary">Take Another Quiz</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Question Review</h5>
+                </div>
+                <div class="card-body">
+                    {% for result in results %}
+                    <div class="mb-4 p-3 border rounded {% if result.is_correct %}border-success bg-light{% else %}border-danger bg-light{% endif %}">
+                        <!-- Question -->
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-1">Question:</h6>
+                            <p class="mb-0 fw-medium">{{ result.question.english_sentence }}</p>
+                        </div>
+                        
+                        <!-- Answers Comparison -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded {% if result.is_correct %}border-success bg-success bg-opacity-10{% else %}border-danger bg-danger bg-opacity-10{% endif %}">
+                                    <h6 class="text-muted mb-2">Your Answer:</h6>
+                                    <p class="mb-0 {% if result.is_correct %}text-success fw-medium{% else %}text-danger fw-medium{% endif %}">
+                                        {{ result.user_answer|default:"No answer provided" }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded border-success bg-success bg-opacity-10">
+                                    <h6 class="text-muted mb-2">Correct Answer:</h6>
+                                    <p class="mb-0 text-success fw-medium">{{ result.correct_answer }}</p>
+                                    {% if result.question.alternative_answers %}
+                                        <small class="text-info">Alternatives: {{ result.question.alternative_answers|join:", " }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Grammar Info and Explanation -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <span class="badge {% if result.is_correct %}bg-success{% else %}bg-danger{% endif %} me-2">
+                                        {% if result.is_correct %}✓ Correct{% else %}✗ Incorrect{% endif %}
+                                    </span>
+                                    <small class="text-muted">
+                                        {{ result.question.grammar_category.name|title }}
+                                        {% if result.question.grammar_subcategory %} - {{ result.question.grammar_subcategory.name|title }}{% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                {% if result.explanation %}
+                                    <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#explanation-result-{{ forloop.counter }}" aria-expanded="false">
+                                        Show Explanation
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if result.explanation %}
+                            <div class="collapse mt-2" id="explanation-result-{{ forloop.counter }}">
+                                <div class="alert alert-info mb-0">
+                                    <strong>Explanation:</strong> {{ result.explanation }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

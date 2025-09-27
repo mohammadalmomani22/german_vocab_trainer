@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3 fade-in">
+    <h2>Grammar</h2>
+    <div>
+        <a href="{% url 'word_list' %}" class="btn btn-outline-secondary">Back to Vocabulary</a>
+    </div>
+</div>
+
+{% if not has_categories %}
+    <div class="alert alert-warning">No grammar categories available yet.</div>
+{% else %}
+    <div class="row g-3">
+        {% for item in category_items %}
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 hover-raise">
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.category.name|title }}</h5>
+                    <p class="card-text text-muted">{{ item.category.description|truncatewords:20 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">{{ item.question_count }} questions</small>
+                        <a href="{% url 'grammar_category' item.category.slug %}" class="btn btn-primary btn-sm">
+                            View Subcategories
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Grammar Quiz Setup{% if category %} – {{ category|title }}{% if subcategory %} – {{ subcategory|title }}{% endif %}{% endif %}</h2>
+
+<form method="get" action="{% url 'grammar_quiz_start' %}">
+    {% if category %}
+    <input type="hidden" name="category" value="{{ category }}">
+    {% endif %}
+    {% if subcategory %}
+    <input type="hidden" name="subcategory" value="{{ subcategory }}">
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="num_questions" class="form-label">Number of Questions</label>
+                <select class="form-select" id="num_questions" name="num_questions">
+                    {% if questions_count >= 5 %}
+                        <option value="5">5 questions</option>
+                    {% endif %}
+                    {% if questions_count >= 10 %}
+                        <option value="10" selected>10 questions</option>
+                    {% endif %}
+                    {% if questions_count >= 15 %}
+                        <option value="15">15 questions</option>
+                    {% endif %}
+                    {% if questions_count >= 20 %}
+                        <option value="20">20 questions</option>
+                    {% endif %}
+                    {% if questions_count > 0 %}
+                        <option value="{{ questions_count }}">All questions ({{ questions_count }})</option>
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="alert alert-info">
+        <strong>Available questions:</strong> {{ questions_count }}
+        {% if questions_count == 0 %}
+            <br><small>No questions available for this selection.</small>
+        {% endif %}
+    </div>
+    
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" {% if questions_count == 0 %}disabled{% endif %}>
+            Start Quiz
+        </button>
+        <a href="{% url 'grammar_list' %}" class="btn btn-outline-secondary">Back to Grammar</a>
+    </div>
+</form>
+{% endblock %}

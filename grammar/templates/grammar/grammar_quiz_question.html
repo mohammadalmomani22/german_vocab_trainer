@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Question {{ index|add:1 }} of {{ total }}</span>
+                    <span>{{ progress_percent }}%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: {{ progress_percent }}%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Translate to German:</h5>
+                    <p class="card-text fs-5 mb-4">{{ question.english_sentence }}</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="answer" class="form-label">Your answer:</label>
+                            <textarea 
+                                class="form-control" 
+                                id="answer" 
+                                name="answer" 
+                                rows="3" 
+                                placeholder="Type your German translation here..."
+                                required
+                            >{{ answer }}</textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                {% if index > 0 %}
+                                    <button type="submit" name="prev" class="btn btn-outline-secondary">Previous</button>
+                                {% endif %}
+                            </div>
+                            <div>
+                                {% if index < total|add:"-1" %}
+                                    <button type="submit" name="next" class="btn btn-primary">Next</button>
+                                {% else %}
+                                    <button type="submit" name="submit" class="btn btn-success">Finish Quiz</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Grammar Info -->
+            {% if question.grammar_category or question.grammar_subcategory %}
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Grammar Information</h6>
+                    <p class="card-text mb-1">
+                        <strong>Category:</strong> {{ question.grammar_category.name|title }}
+                        {% if question.grammar_subcategory %}
+                            <br><strong>Subcategory:</strong> {{ question.grammar_subcategory.name|title }}
+                        {% endif %}
+                    </p>
+                    {% if question.explanation %}
+                        <div class="mt-2">
+                            <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#explanation-{{ question.id }}" aria-expanded="false" aria-controls="explanation-{{ question.id }}">
+                                Show Explanation
+                            </button>
+                            <div class="collapse mt-2" id="explanation-{{ question.id }}">
+                                <div class="alert alert-info mb-0">
+                                    <strong>Explanation:</strong> {{ question.explanation }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

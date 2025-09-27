@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3 fade-in">
+    <h2>Grammar – {{ category.name|title }}</h2>
+    <div>
+        <a href="{% url 'grammar_list' %}" class="btn btn-outline-secondary">Back to Grammar</a>
+    </div>
+</div>
+
+{% if not has_subcategories %}
+    <div class="alert alert-warning">This grammar category has no subcategories yet.</div>
+{% else %}
+    <div class="row g-3">
+        {% for subcategory, count in subcategory_items %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="{% url 'grammar_subcategory' category.slug subcategory.slug %}" class="btn btn-outline-primary w-100 hover-raise">
+                {{ subcategory.name|title }} ({{ count }})
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
