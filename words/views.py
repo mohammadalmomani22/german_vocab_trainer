@@ -180,18 +180,24 @@ def quiz_result(request):
         word = Word.objects.get(id=wid)
         user_answer = answers.get(str(wid), '')
 
+        # Handle words without articles (like colors)
+        if word.article:
+            correct_answer = f"{word.article} {word.word}"
+        else:
+            correct_answer = word.word
+            
         if tolerant_mode:
-            similarity = SequenceMatcher(None, user_answer.lower(), f"{word.article} {word.word}".lower()).ratio()
+            similarity = SequenceMatcher(None, user_answer.lower(), correct_answer.lower()).ratio()
             correct = similarity > 0.8
         else:
-            correct = user_answer.lower() == f"{word.article} {word.word}".lower()
+            correct = user_answer.lower() == correct_answer.lower()
 
         if correct:
             correct_count += 1
 
         results.append({
             'english': word.translation,
-            'correct_answer': f"{word.article} {word.word}",
+            'correct_answer': correct_answer,
             'user_answer': user_answer,
             'is_correct': correct,
         })
