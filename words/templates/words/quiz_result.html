@@ -35,6 +35,12 @@
     </tbody>
 </table>
 
-<a href="{% url 'quiz_setup' %}" class="btn btn-primary">Try Again</a>
-<a href="{% url 'word_list' %}" class="btn btn-secondary">Back to Word List</a>
+{% if quiz_level and quiz_category %}
+    <a href="{% url 'quiz_setup' %}?level={{ quiz_level }}&category={{ quiz_category }}" class="btn btn-primary">Try Again ({{ quiz_level }} - {{ quiz_category|title }})</a>
+{% elif quiz_level %}
+    <a href="{% url 'quiz_setup' %}?level={{ quiz_level }}" class="btn btn-primary">Try Again ({{ quiz_level }})</a>
+{% else %}
+    <a href="{% url 'quiz_setup' %}" class="btn btn-primary">Try Again</a>
+{% endif %}
+<a href="{% url 'word_list' %}" class="btn btn-secondary">Back to Home</a>
 {% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Vocabulary</h2>
+        <p class="text-muted mb-4">Choose a level to start learning German vocabulary or search across all levels</p>
+        
+        <!-- Search Bar -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <form method="GET" class="d-flex">
+                    <input type="text" name="q" class="form-control me-2" 
+                           placeholder="Search words across all levels..." 
+                           value="{{ search_query }}">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+            </div>
+            {% if search_query %}
+            <div class="col-md-4">
+                <a href="{% url 'vocab_category_overview' %}" class="btn btn-outline-secondary">Clear Search</a>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if has_search_results %}
+        <!-- Search Results -->
+        <div class="mb-4">
+            <h4>Search Results for "{{ search_query }}"</h4>
+            {% for level, words in search_results.items %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ level }} Level ({{ words|length }} results)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for word in words %}
+                        <div class="col-md-6 col-lg-4 mb-2">
+                            <div class="border rounded p-2">
+                                <strong>{{ word.article }} {{ word.word }}</strong>
+                                <br>
+                                <small class="text-muted">{{ word.translation }}</small>
+                                {% if word.category %}
+                                <br>
+                                <span class="badge bg-secondary">{{ word.category.name }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif search_query %}
+        <div class="alert alert-info">
+            <h5>No results found</h5>
+            <p>No words found matching "{{ search_query }}". Try a different search term.</p>
+        </div>
+        {% endif %}
+        
+        <!-- Level Selection -->
+        {% if not search_query %}
+        <div class="row">
+            {% for lvl, cnt in level_items %}
+            <div class="col-md-4 col-lg-2 mb-3">
+                <a href="{% url 'vocab_level' level=lvl %}" 
+                   class="btn btn-outline-primary w-100 py-3 {% if cnt == 0 %}disabled{% endif %}">
+                    <div class="fw-bold">{{ lvl }}</div>
+                    <small class="text-muted">{{ cnt }} words</small>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if level_items|length == 0 or level_items.0.1 == 0 %}
+        <div class="alert alert-info">
+            <h5>No vocabulary available yet</h5>
+            <p>Check back later for vocabulary content!</p>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

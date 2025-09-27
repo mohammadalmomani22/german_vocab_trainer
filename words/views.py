@@ -14,6 +14,40 @@ def word_list(request):
         'level_items': level_items,
     })
 
+def vocab_category_overview(request):
+    """Show vocabulary category overview with all levels and search functionality"""
+    levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+    level_items = [(lvl, Word.objects.filter(level=lvl).count()) for lvl in levels]
+    
+    # Search functionality
+    search_query = request.GET.get('q', '').strip()
+    search_results = []
+    
+    if search_query:
+        # Search across all words in all levels
+        search_words = Word.objects.filter(
+            Q(word__icontains=search_query) | 
+            Q(translation__icontains=search_query) |
+            Q(article__icontains=search_query)
+        ).select_related('category').order_by('level', 'word')
+        
+        # Group results by level
+        search_results_by_level = {}
+        for word in search_words:
+            level = word.level
+            if level not in search_results_by_level:
+                search_results_by_level[level] = []
+            search_results_by_level[level].append(word)
+        
+        search_results = search_results_by_level
+    
+    return render(request, 'words/vocab_category_overview.html', {
+        'level_items': level_items,
+        'search_query': search_query,
+        'search_results': search_results,
+        'has_search_results': bool(search_results),
+    })
+
 
 def vocab_level(request, level):
     level = level.upper()
@@ -126,10 +160,8 @@ def quiz_start(request):
 
     request.session['quiz_words'] = [w.id for w in words]
     request.session['tolerant_mode'] = tolerant_mode
-    if level:
-        request.session['level'] = level.upper()
-    if category_slug:
-        request.session['category'] = category_slug
+    request.session['quiz_level'] = level.upper() if level else None
+    request.session['quiz_category'] = category_slug
     request.session['answers'] = {}  # empty dict to store answers
     request.session['quiz_start_time'] = str(timezone.localtime().strftime("%H:%M"))  # Track quiz start time
 
@@ -174,6 +206,10 @@ def quiz_result(request):
     word_ids = request.session.get('quiz_words', [])
     answers = request.session.get('answers', {})
     tolerant_mode = request.session.get('tolerant_mode', False)
+    
+    # Store quiz context before clearing session
+    quiz_level = request.session.get('quiz_level')
+    quiz_category = request.session.get('quiz_category')
 
     results = []
     correct_count = 0
@@ -243,6 +279,8 @@ def quiz_result(request):
     request.session.pop('answers', None)
     request.session.pop('tolerant_mode', None)
     request.session.pop('quiz_start_time', None)
+    request.session.pop('quiz_level', None)
+    request.session.pop('quiz_category', None)
 
     return render(request, 'words/quiz_result.html', {
         'results': results,
@@ -250,6 +288,8 @@ def quiz_result(request):
         'total': total,
         'score_percentage': score_percentage,
         'mistakes_count': len(mistakes),
+        'quiz_level': quiz_level,
+        'quiz_category': quiz_category,
     })
 
 

@@ -19,7 +19,10 @@
             <div class="collapse navbar-collapse" id="navMain">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'word_list' %}active{% endif %}" href="{% url 'word_list' %}">Vocabulary</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'word_list' %}active{% endif %}" href="{% url 'word_list' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'vocab' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'vocab_category_overview' %}">Vocabulary</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if 'grammar' in request.resolver_match.namespace or 'grammar' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'grammar_list' %}">Grammar</a>

@@ -22,7 +22,13 @@
                     </p>
                     <div class="d-flex justify-content-center gap-2">
                         <a href="{% url 'grammar_list' %}" class="btn btn-primary">Back to Grammar</a>
-                        <a href="{% url 'grammar_quiz_setup' %}" class="btn btn-outline-primary">Take Another Quiz</a>
+                        {% if quiz_category and quiz_subcategory %}
+                            <a href="{% url 'grammar_quiz_setup' %}?category={{ quiz_category }}&subcategory={{ quiz_subcategory }}" class="btn btn-outline-primary">Try Again ({{ quiz_category|title }} - {{ quiz_subcategory|title }})</a>
+                        {% elif quiz_category %}
+                            <a href="{% url 'grammar_quiz_setup' %}?category={{ quiz_category }}" class="btn btn-outline-primary">Try Again ({{ quiz_category|title }})</a>
+                        {% else %}
+                            <a href="{% url 'grammar_quiz_setup' %}" class="btn btn-outline-primary">Take Another Quiz</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>

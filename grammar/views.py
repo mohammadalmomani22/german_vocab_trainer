@@ -8,7 +8,7 @@ from .models import GrammarCategory, GrammarSubcategory, GrammarQuestion
 from difflib import SequenceMatcher
 
 def grammar_list(request):
-    """Show all grammar categories"""
+    """Show all grammar categories with search functionality"""
     categories = GrammarCategory.objects.all().order_by('name')
     category_items = []
     
@@ -23,9 +23,36 @@ def grammar_list(request):
                 'question_count': question_count
             })
     
+    # Search functionality
+    search_query = request.GET.get('q', '').strip()
+    search_results = []
+    
+    if search_query:
+        # Search across all grammar questions
+        search_questions = GrammarQuestion.objects.filter(
+            Q(english_sentence__icontains=search_query) | 
+            Q(german_answer__icontains=search_query) |
+            Q(explanation__icontains=search_query) |
+            Q(grammar_category__name__icontains=search_query) |
+            Q(grammar_subcategory__name__icontains=search_query)
+        ).select_related('grammar_category', 'grammar_subcategory').order_by('grammar_category__name', 'grammar_subcategory__name')
+        
+        # Group results by category
+        search_results_by_category = {}
+        for question in search_questions:
+            category = question.grammar_category
+            if category not in search_results_by_category:
+                search_results_by_category[category] = []
+            search_results_by_category[category].append(question)
+        
+        search_results = search_results_by_category
+    
     return render(request, 'grammar/grammar_list.html', {
         'category_items': category_items,
         'has_categories': len(category_items) > 0,
+        'search_query': search_query,
+        'search_results': search_results,
+        'has_search_results': bool(search_results),
     })
 
 def grammar_category(request, category_slug):
@@ -144,6 +171,8 @@ def grammar_quiz_start(request):
     
     request.session['grammar_questions'] = [q.id for q in questions]
     request.session['answers'] = {}
+    request.session['grammar_quiz_category'] = category_slug
+    request.session['grammar_quiz_subcategory'] = subcategory_slug
     request.session['grammar_quiz_start_time'] = str(timezone.localtime().strftime("%H:%M"))  # Track quiz start time
     
     return redirect('grammar_quiz_question', index=0)
@@ -185,6 +214,10 @@ def grammar_quiz_result(request):
     """Show grammar quiz results"""
     question_ids = request.session.get('grammar_questions', [])
     answers = request.session.get('answers', {})
+    
+    # Store quiz context before clearing session
+    quiz_category = request.session.get('grammar_quiz_category')
+    quiz_subcategory = request.session.get('grammar_quiz_subcategory')
     
     results = []
     correct_count = 0
@@ -248,6 +281,8 @@ def grammar_quiz_result(request):
     request.session.pop('grammar_questions', None)
     request.session.pop('answers', None)
     request.session.pop('grammar_quiz_start_time', None)
+    request.session.pop('grammar_quiz_category', None)
+    request.session.pop('grammar_quiz_subcategory', None)
     
     return render(request, 'grammar/grammar_quiz_result.html', {
         'results': results,
@@ -255,4 +290,6 @@ def grammar_quiz_result(request):
         'total': total,
         'score_percentage': score_percentage,
         'mistakes_count': len(mistakes),
+        'quiz_category': quiz_category,
+        'quiz_subcategory': quiz_subcategory,
     })

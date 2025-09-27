@@ -4,10 +4,77 @@
 <div class="d-flex align-items-center justify-content-between mb-3 fade-in">
     <h2>Grammar</h2>
     <div>
-        <a href="{% url 'word_list' %}" class="btn btn-outline-secondary">Back to Vocabulary</a>
+        <a href="{% url 'word_list' %}" class="btn btn-outline-secondary">Back to Home</a>
     </div>
 </div>
 
+<p class="text-muted mb-4">Choose a grammar category to start learning or search across all grammar questions</p>
+
+<!-- Search Bar -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="GET" class="d-flex">
+            <input type="text" name="q" class="form-control me-2" 
+                   placeholder="Search grammar questions across all categories..." 
+                   value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+    {% if search_query %}
+    <div class="col-md-4">
+        <a href="{% url 'grammar_list' %}" class="btn btn-outline-secondary">Clear Search</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if has_search_results %}
+<!-- Search Results -->
+<div class="mb-4">
+    <h4>Search Results for "{{ search_query }}"</h4>
+    {% for category, questions in search_results.items %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0">{{ category.name|title }} ({{ questions|length }} results)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for question in questions %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="border rounded p-3">
+                        <h6 class="mb-2">{{ question.english_sentence }}</h6>
+                        <p class="text-muted mb-2"><strong>Answer:</strong> {{ question.german_answer }}</p>
+                        {% if question.grammar_subcategory %}
+                        <span class="badge bg-primary">{{ question.grammar_subcategory.name }}</span>
+                        {% endif %}
+                        {% if question.explanation %}
+                        <div class="mt-2">
+                            <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#explanation-{{ question.id }}" aria-expanded="false">
+                                Show Explanation
+                            </button>
+                            <div class="collapse mt-2" id="explanation-{{ question.id }}">
+                                <div class="alert alert-info mb-0">
+                                    {{ question.explanation }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% elif search_query %}
+<div class="alert alert-info">
+    <h5>No results found</h5>
+    <p>No grammar questions found matching "{{ search_query }}". Try a different search term.</p>
+</div>
+{% endif %}
+
+<!-- Category Selection -->
+{% if not search_query %}
 {% if not has_categories %}
     <div class="alert alert-warning">No grammar categories available yet.</div>
 {% else %}
@@ -29,5 +96,6 @@
         </div>
         {% endfor %}
     </div>
+{% endif %}
 {% endif %}
 {% endblock %}

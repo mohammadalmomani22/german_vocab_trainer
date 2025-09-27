@@ -2,24 +2,26 @@
 
 {% block content %}
 <div class="row g-4 fade-on-load">
+    <!-- Welcome Section -->
+    <div class="col-12">
+        <div class="text-center mb-5">
+            <h2 class="display-6 mb-3">Welcome to Berlin+</h2>
+            <p class="lead text-muted">Master German vocabulary and grammar with interactive quizzes</p>
+        </div>
+    </div>
+
     <!-- Vocabulary Section -->
     <div class="col-12 col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="card-title mb-3">Vocabulary</h2>
-                <div class="row g-2">
-                    {% for lvl, cnt in level_items %}
-                    <div class="col-6 col-lg-4">
-                        {% if cnt > 0 %}
-                            <a href="{% url 'vocab_level' lvl %}" class="btn btn-outline-primary w-100 hover-raise">{{ lvl }} ({{ cnt }})</a>
-                        {% else %}
-                            <button class="btn btn-outline-secondary w-100" disabled>{{ lvl }} (0)</button>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
+        <div class="card h-100 hover-raise">
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <div class="display-4 text-primary">📚</div>
                 </div>
-                <div class="mt-3">
-                    <a href="{% url 'quiz_setup' %}" class="btn btn-primary">Start Random Quiz</a>
+                <h2 class="card-title mb-3">Vocabulary</h2>
+                <p class="card-text text-muted mb-4">Learn German words by level (A1-C2) with categories and search functionality</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'vocab_category_overview' %}" class="btn btn-primary btn-lg">Explore Vocabulary</a>
+                    <a href="{% url 'quiz_setup' %}" class="btn btn-outline-primary">Start Random Quiz</a>
                 </div>
             </div>
         </div>
@@ -27,13 +29,46 @@
 
     <!-- Grammar Section -->
     <div class="col-12 col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
+        <div class="card h-100 hover-raise">
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <div class="display-4 text-success">📝</div>
+                </div>
                 <h2 class="card-title mb-3">Grammar</h2>
-                <p class="card-text text-muted mb-3">Practice German grammar with translation exercises.</p>
+                <p class="card-text text-muted mb-4">Practice German grammar with translation exercises and explanations</p>
                 <div class="d-grid gap-2">
-                    <a href="{% url 'grammar_list' %}" class="btn btn-outline-success">View Grammar Categories</a>
-                    <a href="{% url 'grammar_quiz_setup' %}" class="btn btn-success">Start Grammar Quiz</a>
+                    <a href="{% url 'grammar_list' %}" class="btn btn-success btn-lg">Explore Grammar</a>
+                    <a href="{% url 'grammar_quiz_setup' %}" class="btn btn-outline-success">Start Grammar Quiz</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="col-12">
+        <div class="row g-3 mt-4">
+            <div class="col-md-4">
+                <div class="card bg-primary text-white text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Vocabulary Levels</h5>
+                        <p class="card-text">A1, A2, B1, B2, C1, C2</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-success text-white text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Grammar Categories</h5>
+                        <p class="card-text">Akkusativ, Dativ, and more</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-info text-white text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Mistakes Review</h5>
+                        <p class="card-text">Track your progress</p>
+                    </div>
                 </div>
             </div>
         </div>
