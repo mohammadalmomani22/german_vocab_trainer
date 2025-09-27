@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Quiz Setup{% if level %} – {{ level }}{% endif %}</h2>
+<h2>Quiz Setup{% if level %} – {{ level }}{% if category %} – {{ category|title }}{% endif %}{% endif %}</h2>
 
 <form method="get" action="{% url 'quiz_start' %}">
     {% if level %}
     <input type="hidden" name="level" value="{{ level }}">
+    {% endif %}
+    {% if category %}
+    <input type="hidden" name="category" value="{{ category }}">
     {% endif %}
 <style>
 /* Make range slider visible across browsers */

@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path('', views.word_list, name='word_list'),
     path('vocab/<str:level>/', views.vocab_level, name='vocab_level'),
+    path('vocab/<str:level>/<str:category_slug>/', views.vocab_category, name='vocab_category'),
     path('quiz/setup/', views.quiz_setup, name='quiz_setup'),
     path('quiz/start/', views.quiz_start, name='quiz_start'),
     path('quiz/question/<int:index>/', views.quiz_question, name='quiz_question'),

@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Q
-from .models import Word
+from .models import Word, Category
 from difflib import SequenceMatcher
 
 def word_list(request):
@@ -16,14 +16,41 @@ def word_list(request):
 
 def vocab_level(request, level):
     level = level.upper()
+    
+    # Get categories for this level
+    categories = Category.objects.filter(word__level=level).distinct().order_by('name')
+    
+    # Get category counts
+    category_items = []
+    for category in categories:
+        count = Word.objects.filter(level=level, category=category).count()
+        if count > 0:
+            category_items.append((category, count))
+    
+    return render(request, 'words/vocab_level.html', {
+        'level': level,
+        'category_items': category_items,
+        'has_categories': len(category_items) > 0,
+    })
+
+def vocab_category(request, level, category_slug):
+    level = level.upper()
+    
+    try:
+        category = Category.objects.get(slug=category_slug)
+    except Category.DoesNotExist:
+        messages.error(request, f"Category not found.")
+        return redirect('vocab_level', level=level)
+    
     q = request.GET.get('q', '').strip()
-    qs = Word.objects.filter(level=level)
+    qs = Word.objects.filter(level=level, category=category)
     if q:
         qs = qs.filter(Q(word__icontains=q) | Q(translation__icontains=q))
     count = qs.count()
     if count == 0:
-        messages.warning(request, f"{level} has no data yet.")
-        return redirect('word_list')
+        messages.warning(request, f"{level} {category.name} has no data yet.")
+        return redirect('vocab_level', level=level)
+    
     words_qs = qs.order_by('word')
     paginator = Paginator(words_qs, 20)
     page_param = request.GET.get('page', None)
@@ -37,8 +64,10 @@ def vocab_level(request, level):
         words_page = paginator.page(page)
     except (PageNotAnInteger, EmptyPage):
         words_page = paginator.page(1)
-    return render(request, 'words/vocab_level.html', {
+    
+    return render(request, 'words/vocab_category.html', {
         'level': level,
+        'category': category,
         'words': words_page,
         'page_obj': words_page,
         'paginator': paginator,
@@ -48,33 +77,58 @@ def vocab_level(request, level):
 
 def quiz_setup(request):
     level = request.GET.get('level')
+    category_slug = request.GET.get('category')
+    
     if level:
-        words_count = Word.objects.filter(level=level.upper()).count()
+        qs = Word.objects.filter(level=level.upper())
+        if category_slug:
+            try:
+                category = Category.objects.get(slug=category_slug)
+                qs = qs.filter(category=category)
+            except Category.DoesNotExist:
+                pass
+        words_count = qs.count()
     else:
         words_count = Word.objects.count()
-    return render(request, 'words/quiz_setup.html', {'words_count': words_count, 'level': level})
+    
+    return render(request, 'words/quiz_setup.html', {
+        'words_count': words_count, 
+        'level': level,
+        'category': category_slug
+    })
 
 
 import random
 from django.shortcuts import render, redirect
-from .models import Word
+from .models import Word, Category
 from difflib import SequenceMatcher
 
 def quiz_start(request):
     num_words = int(request.GET.get('num_words', 5))
     tolerant_mode = request.GET.get('tolerant_mode') == 'on'
     level = request.GET.get('level')
+    category_slug = request.GET.get('category')
 
     if level:
-        all_words = list(Word.objects.filter(level=level.upper()))
+        qs = Word.objects.filter(level=level.upper())
+        if category_slug:
+            try:
+                category = Category.objects.get(slug=category_slug)
+                qs = qs.filter(category=category)
+            except Category.DoesNotExist:
+                pass
+        all_words = list(qs)
     else:
         all_words = list(Word.objects.all())
+    
     words = random.sample(all_words, min(num_words, len(all_words)))
 
     request.session['quiz_words'] = [w.id for w in words]
     request.session['tolerant_mode'] = tolerant_mode
     if level:
         request.session['level'] = level.upper()
+    if category_slug:
+        request.session['category'] = category_slug
     request.session['answers'] = {}  # empty dict to store answers
 
     return redirect('quiz_question', index=0)
