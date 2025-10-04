@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load grammar_extras %}
 
 {% block content %}
 <div class="container">
@@ -63,7 +62,7 @@
                                     <h6 class="text-muted mb-2">Correct Answer:</h6>
                                     <p class="mb-0 text-success fw-medium">{{ result.correct_answer }}</p>
                                     {% if result.question.alternative_answers %}
-                                        <small class="text-info">Alternatives: {{ result.question.alternative_answers|safe_join:", " }}</small>
+                                        <small class="text-info">Alternatives: {{ result.question.alternative_answers|join:", " }}</small>
                                     {% endif %}
                                 </div>
                             </div>
