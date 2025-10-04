@@ -3,7 +3,6 @@ from . import views
 
 urlpatterns = [
     path('', views.grammar_list, name='grammar_list'),
-    path('test/', views.grammar_list_minimal, name='grammar_list_minimal'),
     path('quiz/setup/', views.grammar_quiz_setup, name='grammar_quiz_setup'),
     path('quiz/start/', views.grammar_quiz_start, name='grammar_quiz_start'),
     path('quiz/question/<int:index>/', views.grammar_quiz_question, name='grammar_quiz_question'),

@@ -14,7 +14,9 @@ class GrammarCategory(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            # Replace problematic characters before slugifying
+            clean_name = self.name.replace('/', '-').replace('\\', '-').replace(':', '-')
+            self.slug = slugify(clean_name)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -35,7 +37,9 @@ class GrammarSubcategory(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            # Replace problematic characters before slugifying
+            clean_name = self.name.replace('/', '-').replace('\\', '-').replace(':', '-')
+            self.slug = slugify(clean_name)
         super().save(*args, **kwargs)
 
     def __str__(self):
