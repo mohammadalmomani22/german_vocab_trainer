@@ -41,10 +41,10 @@
                 {% for question in questions %}
                 <div class="col-md-6 col-lg-4 mb-3">
                     <div class="border rounded p-3">
-                        <h6 class="mb-2">{{ question.english_sentence }}</h6>
-                        <p class="text-muted mb-2"><strong>Answer:</strong> {{ question.german_answer }}</p>
+                        <h6 class="mb-2">{{ question.english_sentence|default:"No English sentence" }}</h6>
+                        <p class="text-muted mb-2"><strong>Answer:</strong> {{ question.german_answer|default:"No German answer" }}</p>
                         {% if question.grammar_subcategory %}
-                        <span class="badge bg-primary">{{ question.grammar_subcategory.name }}</span>
+                        <span class="badge bg-primary">{{ question.grammar_subcategory.name|default:"Unknown" }}</span>
                         {% endif %}
                         {% if question.explanation %}
                         <div class="mt-2">

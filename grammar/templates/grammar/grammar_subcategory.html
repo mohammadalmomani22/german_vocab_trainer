@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load grammar_extras %}
 
 {% block content %}
 <div class="d-flex align-items-center justify-content-between mb-3 fade-in">
@@ -38,7 +39,7 @@
                             <h6 class="text-muted">German:</h6>
                             <p class="mb-2">{{ question.german_answer }}</p>
                             {% if question.alternative_answers %}
-                                <small class="text-muted">Alternatives: {{ question.alternative_answers|join:", " }}</small>
+                                <small class="text-muted">Alternatives: {{ question.alternative_answers|safe_join:", " }}</small>
                             {% endif %}
                         </div>
                     </div>

@@ -9,51 +9,71 @@ from difflib import SequenceMatcher
 
 def grammar_list(request):
     """Show all grammar categories with search functionality"""
-    categories = GrammarCategory.objects.all().order_by('name')
-    category_items = []
-    
-    for category in categories:
-        subcategories = GrammarSubcategory.objects.filter(grammar_category=category)
-        question_count = GrammarQuestion.objects.filter(grammar_category=category).count()
+    try:
+        categories = GrammarCategory.objects.all().order_by('name')
+        category_items = []
         
-        if question_count > 0:
-            category_items.append({
-                'category': category,
-                'subcategories': subcategories,
-                'question_count': question_count
-            })
-    
-    # Search functionality
-    search_query = request.GET.get('q', '').strip()
-    search_results = []
-    
-    if search_query:
-        # Search across all grammar questions
-        search_questions = GrammarQuestion.objects.filter(
-            Q(english_sentence__icontains=search_query) | 
-            Q(german_answer__icontains=search_query) |
-            Q(explanation__icontains=search_query) |
-            Q(grammar_category__name__icontains=search_query) |
-            Q(grammar_subcategory__name__icontains=search_query)
-        ).select_related('grammar_category', 'grammar_subcategory').order_by('grammar_category__name', 'grammar_subcategory__name')
+        for category in categories:
+            try:
+                subcategories = GrammarSubcategory.objects.filter(grammar_category=category)
+                question_count = GrammarQuestion.objects.filter(grammar_category=category).count()
+                
+                if question_count > 0:
+                    category_items.append({
+                        'category': category,
+                        'subcategories': subcategories,
+                        'question_count': question_count
+                    })
+            except Exception as e:
+                # Log the error but continue processing other categories
+                print(f"Error processing category {category.name}: {e}")
+                continue
         
-        # Group results by category
-        search_results_by_category = {}
-        for question in search_questions:
-            category = question.grammar_category
-            if category not in search_results_by_category:
-                search_results_by_category[category] = []
-            search_results_by_category[category].append(question)
+        # Search functionality
+        search_query = request.GET.get('q', '').strip()
+        search_results = []
         
-        search_results = search_results_by_category
-    
-    return render(request, 'grammar/grammar_list.html', {
-        'category_items': category_items,
-        'has_categories': len(category_items) > 0,
-        'search_query': search_query,
-        'search_results': search_results,
-        'has_search_results': bool(search_results),
-    })
+        if search_query:
+            try:
+                # Search across all grammar questions
+                search_questions = GrammarQuestion.objects.filter(
+                    Q(english_sentence__icontains=search_query) | 
+                    Q(german_answer__icontains=search_query) |
+                    Q(explanation__icontains=search_query) |
+                    Q(grammar_category__name__icontains=search_query) |
+                    Q(grammar_subcategory__name__icontains=search_query)
+                ).select_related('grammar_category', 'grammar_subcategory').order_by('grammar_category__name', 'grammar_subcategory__name')
+                
+                # Group results by category
+                search_results_by_category = {}
+                for question in search_questions:
+                    try:
+                        category = question.grammar_category
+                        if category not in search_results_by_category:
+                            search_results_by_category[category] = []
+                        search_results_by_category[category].append(question)
+                    except Exception as e:
+                        # Skip problematic questions
+                        print(f"Error processing search question {question.id}: {e}")
+                        continue
+                
+                search_results = search_results_by_category
+            except Exception as e:
+                print(f"Error in search functionality: {e}")
+                search_results = []
+        
+        return render(request, 'grammar/grammar_list.html', {
+            'category_items': category_items,
+            'has_categories': len(category_items) > 0,
+            'search_query': search_query,
+            'search_results': search_results,
+            'has_search_results': bool(search_results),
+        })
+    except Exception as e:
+        print(f"Critical error in grammar_list view: {e}")
+        # Return a basic error page or redirect
+        from django.http import HttpResponseServerError
+        return HttpResponseServerError("An error occurred while loading the grammar page. Please try again later.")
 
 def grammar_category(request, category_slug):
     """Show subcategories within a grammar category"""
