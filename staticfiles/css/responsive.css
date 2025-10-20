@@ -1,4 +1,7 @@
-/* Basic responsive adjustments */
+/* ============================================
+   MOBILE-FIRST RESPONSIVE DESIGN
+   Optimized for phone and tablet usage
+   ============================================ */
 
 /* Ensure images and iframes scale down */
 img, iframe {
@@ -6,24 +9,206 @@ img, iframe {
     height: auto;
 }
 
-/* Reduce container paddings on small devices */
+/* ============================================
+   MOBILE TYPOGRAPHY & SPACING
+   ============================================ */
 @media (max-width: 576px) {
     h1 {
         font-size: 1.5rem;
+        line-height: 1.3;
     }
     h2 {
         font-size: 1.25rem;
+        line-height: 1.3;
     }
+    h3 {
+        font-size: 1.1rem;
+    }
+    .display-6 {
+        font-size: 1.75rem !important;
+    }
+    .lead {
+        font-size: 1rem !important;
+    }
+
+    /* Reduce container paddings on mobile */
     .container {
         padding-left: 0.75rem;
         padding-right: 0.75rem;
     }
-    .btn {
-        width: 100%;
+
+    /* Content cards less padding on mobile */
+    .content-card {
+        padding: 1rem !important;
     }
 }
 
-/* Make table cells wrap and shrink nicely */
+/* ============================================
+   MOBILE BUTTONS & TAP TARGETS
+   Minimum 44px height for touch accessibility
+   ============================================ */
+@media (max-width: 576px) {
+    /* Make all buttons full-width on mobile */
+    .btn:not(.btn-sm):not(.no-full-width) {
+        width: 100%;
+        min-height: 48px;
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+    }
+
+    /* Navigation buttons in forms */
+    .d-flex.gap-2 .btn,
+    .d-flex.justify-content-between .btn {
+        width: auto;
+        flex: 1;
+        min-width: 100px;
+    }
+
+    /* Larger touch targets for icon buttons */
+    .btn-outline-secondary,
+    .btn-outline-primary,
+    .btn-outline-warning {
+        min-height: 48px;
+        padding: 0.75rem 1.25rem;
+    }
+}
+
+/* ============================================
+   MOBILE NAVIGATION
+   ============================================ */
+@media (max-width: 768px) {
+    /* Better navbar on mobile */
+    .navbar {
+        padding: 0.5rem 0;
+    }
+
+    .navbar-brand {
+        font-size: 1.25rem;
+    }
+
+    /* Mobile menu items */
+    .navbar-collapse {
+        margin-top: 0.5rem;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .navbar-nav .nav-link:last-child {
+        border-bottom: none;
+    }
+}
+
+/* ============================================
+   MOBILE FORMS & INPUTS
+   ============================================ */
+@media (max-width: 576px) {
+    /* Larger input fields for easier typing */
+    input[type="text"],
+    input[type="number"],
+    textarea.form-control,
+    select.form-select {
+        font-size: 16px !important; /* Prevents zoom on iOS */
+        padding: 0.75rem;
+        min-height: 48px;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+    }
+
+    /* Search inputs */
+    input[type="search"] {
+        font-size: 16px !important;
+        padding: 0.75rem;
+        min-height: 48px;
+    }
+
+    /* Form labels more prominent */
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Checkboxes and radios larger touch targets */
+    .form-check {
+        padding: 0.75rem 0;
+        padding-left: 2.5rem;
+    }
+
+    .form-check-input {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-left: -2.5rem;
+    }
+
+    .form-check-label {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+}
+
+/* ============================================
+   MOBILE CARDS & CONTENT
+   ============================================ */
+@media (max-width: 576px) {
+    .card {
+        margin-bottom: 1rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Home page cards */
+    .card h2.card-title {
+        font-size: 1.5rem;
+    }
+
+    .card .display-4 {
+        font-size: 3rem;
+    }
+}
+
+/* ============================================
+   MOBILE QUIZ INTERFACE
+   ============================================ */
+@media (max-width: 576px) {
+    /* Quiz answer input */
+    input[name="answer"] {
+        font-size: 18px !important;
+        padding: 1rem;
+        min-height: 56px;
+    }
+
+    /* Hint and answer boxes */
+    #hint-box,
+    #answer-box {
+        font-size: 1rem;
+        padding: 0.75rem !important;
+        margin-top: 0.75rem;
+    }
+
+    /* Progress bar larger on mobile */
+    .progress {
+        height: 1.5rem;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Quiz navigation buttons container */
+    .d-flex.justify-content-between.fade-in {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+}
+
+/* ============================================
+   MOBILE TABLES
+   ============================================ */
 table.table {
     width: 100%;
 }
@@ -31,13 +216,118 @@ table.table td, table.table th {
     white-space: nowrap;
 }
 @media (max-width: 768px) {
+    table.table {
+        font-size: 0.9rem;
+    }
+
     table.table td, table.table th {
         white-space: normal;
         word-break: break-word;
+        padding: 0.75rem 0.5rem;
+    }
+
+    /* Stack table headers on very small screens */
+    table.table thead {
+        font-size: 0.85rem;
     }
 }
 
-/* Animations & micro-interactions */
+/* ============================================
+   MOBILE ALERTS & MESSAGES
+   ============================================ */
+@media (max-width: 576px) {
+    .alert {
+        font-size: 0.95rem;
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+    }
+}
+
+/* ============================================
+   MOBILE SPACING UTILITIES
+   ============================================ */
+@media (max-width: 576px) {
+    /* Reduce excessive spacing on mobile */
+    .mb-5 {
+        margin-bottom: 2rem !important;
+    }
+
+    .mt-4, .my-4 {
+        margin-top: 1.5rem !important;
+    }
+
+    .mb-4 {
+        margin-bottom: 1.5rem !important;
+    }
+
+    /* Tighter grid gaps */
+    .g-4 {
+        gap: 1rem !important;
+    }
+}
+
+/* ============================================
+   TABLET OPTIMIZATIONS (577px - 768px)
+   ============================================ */
+@media (min-width: 577px) and (max-width: 768px) {
+    .container {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    .btn-lg {
+        min-height: 52px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea.form-control {
+        font-size: 16px;
+    }
+}
+
+/* ============================================
+   TOUCH-FRIENDLY INTERACTIONS
+   ============================================ */
+
+/* Remove hover effects on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    .hover-raise:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Add active state for touch feedback */
+    .hover-raise:active,
+    .btn:active,
+    a.btn:active {
+        transform: scale(0.98);
+        transition: transform 100ms ease;
+    }
+}
+
+/* Add active/pressed states for better touch feedback */
+.btn:active {
+    transform: scale(0.97);
+}
+
+/* Prevent text selection on buttons for better mobile UX */
+.btn,
+button {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Remove tap highlight on mobile browsers */
+a, button, input, textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================
+   ANIMATIONS & MICRO-INTERACTIONS
+   ============================================ */
 .fade-in {
     animation: fadeIn 400ms ease-in-out both;
 }
@@ -79,7 +369,9 @@ input[name="answer"]:focus {
 /* Alert subtle animation */
 .alert { animation: fadeIn 300ms ease both; }
 
-/* Background and layout enhancements */
+/* ============================================
+   BACKGROUND & LAYOUT
+   ============================================ */
 body.app-bg {
     background: linear-gradient(135deg, #f5f7fa 0%, #e4ecf5 50%, #f3e7e9 100%);
     min-height: 100vh;
@@ -89,6 +381,76 @@ body.app-bg {
     background: #ffffff;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+
+/* ============================================
+   MOBILE-SPECIFIC IMPROVEMENTS
+   ============================================ */
+
+/* Prevent horizontal scrolling on mobile */
+body {
+    overflow-x: hidden;
+}
+
+/* Better touch scrolling on iOS */
+body, .container {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Fix iOS input zoom */
+@media (max-width: 576px) {
+    select, textarea, input[type="text"], input[type="password"],
+    input[type="datetime"], input[type="datetime-local"],
+    input[type="date"], input[type="month"], input[type="time"],
+    input[type="week"], input[type="number"], input[type="email"],
+    input[type="url"], input[type="search"], input[type="tel"] {
+        font-size: 16px !important;
+    }
+}
+
+/* Improve readability on mobile */
+@media (max-width: 576px) {
+    body {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    p {
+        line-height: 1.6;
+    }
+}
+
+/* Sticky navigation for mobile - always accessible */
+@media (max-width: 768px) {
+    .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+    }
+}
+
+/* Better focus indicators for accessibility */
+*:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+/* Range slider improvements for mobile */
+@media (max-width: 576px) {
+    input[type="range"] {
+        height: 12px;
+        margin: 1rem 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+    }
 }
 
 

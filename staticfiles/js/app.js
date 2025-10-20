@@ -21,6 +21,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Answer reveal on quiz page
+    const answerBtn = document.getElementById('answer-btn');
+    const answerBox = document.getElementById('answer-box');
+    if (answerBtn && answerBox) {
+        answerBtn.addEventListener('click', () => {
+            answerBox.hidden = !answerBox.hidden;
+            if (!answerBox.hidden) {
+                answerBox.classList.remove('pop');
+                // force reflow to restart animation
+                void answerBox.offsetWidth;
+                answerBox.classList.add('pop');
+                answerBtn.textContent = 'Hide Answer';
+            } else {
+                answerBtn.textContent = 'Show Answer';
+            }
+        });
+    }
+
     // Enter to Next on quiz page when focused on answer input
     const answerInput = document.querySelector('input[name="answer"]');
     const nextBtn = document.querySelector('button[name="next"], button[name="submit"]');

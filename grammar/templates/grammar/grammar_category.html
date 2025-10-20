@@ -11,6 +11,12 @@
 {% if not has_subcategories %}
     <div class="alert alert-warning">This grammar category has no subcategories yet.</div>
 {% else %}
+    <div class="mb-4">
+        <a href="{% url 'grammar_quiz_setup' %}?category={{ category.slug }}" class="btn btn-success btn-lg w-100 w-md-auto">
+            Quiz All {{ category.name|title }} ({{ total_questions }} questions)
+        </a>
+    </div>
+
     <div class="row g-3">
         {% for subcategory, count in subcategory_items %}
         <div class="col-6 col-md-4 col-lg-3">

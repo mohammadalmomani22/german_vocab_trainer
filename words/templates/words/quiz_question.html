@@ -18,11 +18,17 @@
         value="{{ answer }}"
         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
 
-    <div class="d-flex gap-2 mb-3">
-        <button type="button" id="hint-btn" class="btn btn-outline-secondary">Show hint</button>
+    <div class="mb-3">
+        <div class="d-flex gap-2 mb-2">
+            <button type="button" id="hint-btn" class="btn btn-outline-secondary">Show Hint</button>
+            <button type="button" id="answer-btn" class="btn btn-outline-warning">Show Answer</button>
+        </div>
         <div id="hint-box" class="alert alert-info py-2 px-3" hidden>
             First letter: <strong>{{ word.word|first|default:'?' }}</strong>
             {% if word.article %} • Article: <strong>{{ word.article }}</strong>{% endif %}
+        </div>
+        <div id="answer-box" class="alert alert-warning py-2 px-3" hidden>
+            <strong>Answer:</strong> {{ word.article }} {{ word.word }}
         </div>
     </div>
 

@@ -63,19 +63,23 @@ def grammar_category(request, category_slug):
     except GrammarCategory.DoesNotExist:
         messages.error(request, "Grammar category not found.")
         return redirect('grammar_list')
-    
+
     subcategories = GrammarSubcategory.objects.filter(grammar_category=category).order_by('name')
     subcategory_items = []
-    
+
     for subcategory in subcategories:
         question_count = GrammarQuestion.objects.filter(grammar_subcategory=subcategory).count()
         if question_count > 0:
             subcategory_items.append((subcategory, question_count))
-    
+
+    # Get total questions count for the entire category
+    total_questions = GrammarQuestion.objects.filter(grammar_category=category).count()
+
     return render(request, 'grammar/grammar_category.html', {
         'category': category,
         'subcategory_items': subcategory_items,
         'has_subcategories': len(subcategory_items) > 0,
+        'total_questions': total_questions,
     })
 
 def grammar_subcategory(request, category_slug, subcategory_slug):
@@ -125,10 +129,10 @@ def grammar_quiz_setup(request):
     """Setup quiz for grammar questions"""
     category_slug = request.GET.get('category')
     subcategory_slug = request.GET.get('subcategory')
-    
+
     category = None
     subcategory = None
-    
+
     if category_slug and subcategory_slug:
         try:
             category = GrammarCategory.objects.get(slug=category_slug)
@@ -137,9 +141,17 @@ def grammar_quiz_setup(request):
         except (GrammarCategory.DoesNotExist, GrammarSubcategory.DoesNotExist):
             questions_count = 0
             messages.error(request, "Grammar category or subcategory not found.")
+    elif category_slug:
+        # Quiz on entire category (all subcategories)
+        try:
+            category = GrammarCategory.objects.get(slug=category_slug)
+            questions_count = GrammarQuestion.objects.filter(grammar_category=category).count()
+        except GrammarCategory.DoesNotExist:
+            questions_count = 0
+            messages.error(request, "Grammar category not found.")
     else:
         questions_count = GrammarQuestion.objects.count()
-    
+
     return render(request, 'grammar/grammar_quiz_setup.html', {
         'questions_count': questions_count,
         'category': category_slug,
@@ -153,7 +165,7 @@ def grammar_quiz_start(request):
     num_questions = int(request.GET.get('num_questions', 5))
     category_slug = request.GET.get('category')
     subcategory_slug = request.GET.get('subcategory')
-    
+
     if category_slug and subcategory_slug:
         try:
             category = GrammarCategory.objects.get(slug=category_slug)
@@ -161,21 +173,28 @@ def grammar_quiz_start(request):
             all_questions = list(GrammarQuestion.objects.filter(grammar_subcategory=subcategory))
         except (GrammarCategory.DoesNotExist, GrammarSubcategory.DoesNotExist):
             all_questions = []
+    elif category_slug:
+        # Quiz on entire category (all subcategories)
+        try:
+            category = GrammarCategory.objects.get(slug=category_slug)
+            all_questions = list(GrammarQuestion.objects.filter(grammar_category=category))
+        except GrammarCategory.DoesNotExist:
+            all_questions = []
     else:
         all_questions = list(GrammarQuestion.objects.all())
-    
+
     if not all_questions:
         messages.error(request, "No questions available for this selection.")
         return redirect('grammar_quiz_setup', category=category_slug, subcategory=subcategory_slug)
-    
+
     questions = random.sample(all_questions, min(num_questions, len(all_questions)))
-    
+
     request.session['grammar_questions'] = [q.id for q in questions]
     request.session['answers'] = {}
     request.session['grammar_quiz_category'] = category_slug
     request.session['grammar_quiz_subcategory'] = subcategory_slug
     request.session['grammar_quiz_start_time'] = str(timezone.localtime().strftime("%H:%M"))  # Track quiz start time
-    
+
     return redirect('grammar_quiz_question', index=0)
 
 def grammar_quiz_question(request, index):

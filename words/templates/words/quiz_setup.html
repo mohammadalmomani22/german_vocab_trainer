@@ -52,12 +52,12 @@ input[type=range]::-moz-range-track {
 
         <div class="mb-3">
             <label for="num_words" class="form-label">Number of words</label>
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-outline-secondary" id="num-dec" aria-label="decrease">−</button>
-                <input type="number" class="form-control" id="num_input" min="1" max="{{ words_count }}" value="5" style="max-width: 110px;">
-                <button type="button" class="btn btn-outline-secondary" id="num-inc" aria-label="increase">+</button>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <button type="button" class="btn btn-outline-secondary no-full-width" id="num-dec" aria-label="decrease" style="min-width: 48px;">−</button>
+                <input type="number" class="form-control text-center" id="num_input" min="1" max="{{ words_count }}" value="5" style="max-width: 110px;">
+                <button type="button" class="btn btn-outline-secondary no-full-width" id="num-inc" aria-label="increase" style="min-width: 48px;">+</button>
             </div>
-            <input type="range" class="form-range mt-2" min="1" max="{{ words_count }}" value="5"
+            <input type="range" class="form-range" min="1" max="{{ words_count }}" value="5"
                 id="num_words" name="num_words">
         </div>
 
@@ -69,6 +69,9 @@ input[type=range]::-moz-range-track {
         </label>
     </div>
 
-    <button type="submit" class="btn btn-success">Start Quiz</button>
+    <div class="d-grid gap-2 mt-4">
+        <button type="submit" class="btn btn-success btn-lg">Start Quiz</button>
+        <a href="{% url 'vocab_category_overview' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
 </form>
 {% endblock %}
