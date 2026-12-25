@@ -3,6 +3,310 @@ from grammar.models import GrammarCategory, GrammarSubcategory, GrammarQuestion
 
 
 GRAMMAR_DATA = [
+    # === Original 7 categories (ensure they exist on all environments) ===
+    {
+        "category": "nominativ",
+        "slug": "nominativ",
+        "description": "Nominative case: the subject of the sentence (wer/was?).",
+        "subcategories": [
+            {
+                "name": "simple",
+                "slug": "simple",
+                "description": "Basic nominative sentences",
+                "questions": [
+                    {
+                        "english": "The man is tall",
+                        "german": "Der Mann ist groß",
+                        "alternatives": [],
+                        "explanation": "In nominative, subject is 'der Mann'.",
+                    },
+                    {
+                        "english": "The woman is nice",
+                        "german": "Die Frau ist nett",
+                        "alternatives": [],
+                        "explanation": "Nominative feminine: die Frau.",
+                    },
+                    {
+                        "english": "The child is small",
+                        "german": "Das Kind ist klein",
+                        "alternatives": [],
+                        "explanation": "Nominative neutral: das Kind.",
+                    },
+                    {
+                        "english": "A man reads a book",
+                        "german": "Ein Mann liest ein Buch",
+                        "alternatives": [],
+                        "explanation": "Indefinite article nominative: ein Mann (subject).",
+                    },
+                    {
+                        "english": "The teacher is friendly",
+                        "german": "Der Lehrer ist freundlich",
+                        "alternatives": [],
+                        "explanation": "Nominative masculine: der Lehrer (subject).",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "category": "akkusativ",
+        "slug": "akkusativ",
+        "description": "Accusative case: the direct object of the sentence (wen/was?).",
+        "subcategories": [
+            {
+                "name": "simple",
+                "slug": "simple",
+                "description": "Basic accusative sentences",
+                "questions": [
+                    {
+                        "english": "I see the man",
+                        "german": "Ich sehe den Mann",
+                        "alternatives": [],
+                        "explanation": "Accusative masculine: der -> den.",
+                    },
+                    {
+                        "english": "She buys the bag",
+                        "german": "Sie kauft die Tasche",
+                        "alternatives": [],
+                        "explanation": "Accusative feminine: die stays die.",
+                    },
+                    {
+                        "english": "He reads the book",
+                        "german": "Er liest das Buch",
+                        "alternatives": [],
+                        "explanation": "Accusative neutral: das stays das.",
+                    },
+                    {
+                        "english": "I have a dog",
+                        "german": "Ich habe einen Hund",
+                        "alternatives": [],
+                        "explanation": "Accusative masculine indefinite: ein -> einen.",
+                    },
+                    {
+                        "english": "We drink the water",
+                        "german": "Wir trinken das Wasser",
+                        "alternatives": [],
+                        "explanation": "Accusative neutral: das Wasser (no change).",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "category": "dativ",
+        "slug": "dativ",
+        "description": "Dative case: the indirect object (wem?).",
+        "subcategories": [
+            {
+                "name": "simple",
+                "slug": "simple",
+                "description": "Basic dative sentences",
+                "questions": [
+                    {
+                        "english": "I give the man a book",
+                        "german": "Ich gebe dem Mann ein Buch",
+                        "alternatives": [],
+                        "explanation": "Dative masculine: der -> dem.",
+                    },
+                    {
+                        "english": "She helps the woman",
+                        "german": "Sie hilft der Frau",
+                        "alternatives": [],
+                        "explanation": "Dative feminine: die -> der. helfen takes dative.",
+                    },
+                    {
+                        "english": "He gives the child a toy",
+                        "german": "Er gibt dem Kind ein Spielzeug",
+                        "alternatives": [],
+                        "explanation": "Dative neutral: das -> dem.",
+                    },
+                    {
+                        "english": "I write my friend a letter",
+                        "german": "Ich schreibe meinem Freund einen Brief",
+                        "alternatives": [],
+                        "explanation": "Dative masculine possessive: mein -> meinem.",
+                    },
+                    {
+                        "english": "The food tastes good",
+                        "german": "Das Essen schmeckt gut",
+                        "alternatives": ["Das Essen schmeckt mir gut"],
+                        "explanation": "schmecken can take optional dative (mir = to me).",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "category": "w-frage",
+        "slug": "w-frage",
+        "description": "W-questions: Wer, Was, Wo, Wann, Warum, Wie, etc.",
+        "subcategories": [
+            {
+                "name": "basic w-questions",
+                "slug": "basic-w-questions",
+                "description": "Common W-question patterns",
+                "questions": [
+                    {
+                        "english": "Where is the train station?",
+                        "german": "Wo ist der Bahnhof?",
+                        "alternatives": [],
+                        "explanation": "Wo = where. W-word + verb + subject.",
+                    },
+                    {
+                        "english": "What is your name?",
+                        "german": "Wie heißen Sie?",
+                        "alternatives": ["Wie heißt du?"],
+                        "explanation": "Wie = how. 'Wie heißen Sie?' is formal.",
+                    },
+                    {
+                        "english": "When do you come?",
+                        "german": "Wann kommst du?",
+                        "alternatives": ["Wann kommen Sie?"],
+                        "explanation": "Wann = when.",
+                    },
+                    {
+                        "english": "Who is that?",
+                        "german": "Wer ist das?",
+                        "alternatives": [],
+                        "explanation": "Wer = who (nominative).",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "category": "frage",
+        "slug": "frage",
+        "description": "Yes/No questions: verb comes first.",
+        "subcategories": [
+            {
+                "name": "ja-nein Fragen",
+                "slug": "ja-nein-fragen",
+                "description": "Questions that can be answered with yes or no",
+                "questions": [
+                    {
+                        "english": "Do you speak German?",
+                        "german": "Sprechen Sie Deutsch?",
+                        "alternatives": ["Sprichst du Deutsch?"],
+                        "explanation": "Yes/No question: verb first.",
+                    },
+                    {
+                        "english": "Is that your car?",
+                        "german": "Ist das Ihr Auto?",
+                        "alternatives": ["Ist das dein Auto?"],
+                        "explanation": "Verb first: Ist + subject.",
+                    },
+                    {
+                        "english": "Are you hungry?",
+                        "german": "Hast du Hunger?",
+                        "alternatives": ["Haben Sie Hunger?", "Bist du hungrig?"],
+                        "explanation": "Verb first. Hunger haben = to be hungry.",
+                    },
+                    {
+                        "english": "Do you have time?",
+                        "german": "Hast du Zeit?",
+                        "alternatives": ["Haben Sie Zeit?"],
+                        "explanation": "Verb first: Hast + du.",
+                    },
+                    {
+                        "english": "Is the store open?",
+                        "german": "Ist der Laden geöffnet?",
+                        "alternatives": ["Ist der Laden offen?", "Hat der Laden geöffnet?"],
+                        "explanation": "Verb first for yes/no question.",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "category": "trennbare_verben",
+        "slug": "trennbare_verben",
+        "description": "Separable verbs: prefix goes to end (aufstehen, anfangen, einkaufen, etc.).",
+        "subcategories": [
+            {
+                "name": "alltag",
+                "slug": "alltag",
+                "description": "Separable verbs in daily life",
+                "questions": [
+                    {
+                        "english": "I wake up at six",
+                        "german": "Ich wache um sechs Uhr auf",
+                        "alternatives": [],
+                        "explanation": "aufwachen: wache...auf. Prefix goes to end.",
+                    },
+                    {
+                        "english": "She turns on the light",
+                        "german": "Sie macht das Licht an",
+                        "alternatives": [],
+                        "explanation": "anmachen: macht...an. Prefix goes to end.",
+                    },
+                    {
+                        "english": "He picks up his friend",
+                        "german": "Er holt seinen Freund ab",
+                        "alternatives": [],
+                        "explanation": "abholen: holt...ab. Prefix goes to end.",
+                    },
+                    {
+                        "english": "We start at nine o'clock",
+                        "german": "Wir fangen um neun Uhr an",
+                        "alternatives": [],
+                        "explanation": "anfangen: fangen...an. Prefix goes to end.",
+                    },
+                    {
+                        "english": "I bring my jacket along",
+                        "german": "Ich bringe meine Jacke mit",
+                        "alternatives": [],
+                        "explanation": "mitbringen: bringe...mit. Prefix goes to end.",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "category": "modalverben",
+        "slug": "modalverben",
+        "description": "Modal verbs: können, müssen, wollen, sollen, dürfen, möchten.",
+        "subcategories": [
+            {
+                "name": "basic modal",
+                "slug": "basic-modal",
+                "description": "Modal verbs in present tense",
+                "questions": [
+                    {
+                        "english": "I can swim",
+                        "german": "Ich kann schwimmen",
+                        "alternatives": [],
+                        "explanation": "können: ich kann. Infinitive (schwimmen) at end.",
+                    },
+                    {
+                        "english": "You must go now",
+                        "german": "Du musst jetzt gehen",
+                        "alternatives": [],
+                        "explanation": "müssen: du musst. Infinitive (gehen) at end.",
+                    },
+                    {
+                        "english": "She wants to eat",
+                        "german": "Sie will essen",
+                        "alternatives": ["Sie möchte essen"],
+                        "explanation": "wollen: sie will. möchten: sie möchte (more polite).",
+                    },
+                    {
+                        "english": "May I go?",
+                        "german": "Darf ich gehen?",
+                        "alternatives": [],
+                        "explanation": "dürfen: ich darf. Question: modal first.",
+                    },
+                    {
+                        "english": "You should sleep more",
+                        "german": "Du sollst mehr schlafen",
+                        "alternatives": ["Du solltest mehr schlafen"],
+                        "explanation": "sollen: du sollst. solltest = should (Konj. II, softer).",
+                    },
+                ],
+            },
+        ],
+    },
+    # === 13 new categories ===
     {
         "category": "Perfekt",
         "slug": "perfekt",
