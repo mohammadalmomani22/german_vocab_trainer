@@ -83,7 +83,12 @@
         <div class="col-12 col-md-6 col-lg-4">
             <div class="card h-100 hover-raise">
                 <div class="card-body">
-                    <h5 class="card-title">{{ item.category.name|title }}</h5>
+                    <div class="d-flex align-items-center mb-2">
+                        {% if item.category.display_order %}
+                        <span class="badge bg-dark rounded-circle me-2" style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;">{{ item.category.display_order }}</span>
+                        {% endif %}
+                        <h5 class="card-title mb-0">{{ item.category.name }}</h5>
+                    </div>
                     <p class="card-text text-muted">{{ item.category.description|truncatewords:20 }}</p>
                     <div class="d-flex justify-content-between align-items-center">
                         <small class="text-muted">{{ item.question_count }} questions</small>

@@ -9,7 +9,7 @@ from difflib import SequenceMatcher
 
 def grammar_list(request):
     """Show all grammar categories with search functionality"""
-    categories = GrammarCategory.objects.all().order_by('name')
+    categories = GrammarCategory.objects.all().order_by('display_order', 'name')
     category_items = []
     
     for category in categories:
