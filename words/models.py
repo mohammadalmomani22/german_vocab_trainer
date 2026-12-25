@@ -30,6 +30,8 @@ class Word(models.Model):
     translation = models.CharField(max_length=100)
     level = models.CharField(max_length=5, default='A1')
     category = models.ForeignKey(Category, on_delete=models.PROTECT, null=True, blank=True)
+    example_sentence = models.TextField(blank=True, default='')
+    example_translation = models.TextField(blank=True, default='')
 
     class Meta:
         unique_together = ('article', 'word')
