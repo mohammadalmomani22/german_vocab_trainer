@@ -4,7 +4,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('words', '0004_auto_20250927_0710'),
+        ('words', '0001_initial'),
     ]
 
     operations = [
